@@ -73,7 +73,8 @@ function Warpmap() {
 
   // ---------- world ----------
   const [mapReady, setMapReady] = useState(false);
-  const [introDone, setIntroDone] = useState(false); // Main Quest Labs intro plays first
+  const [introDone, setIntroDone] = useState(false);
+  const [locTry, setLocTry] = useState(0); // bumping it asks for location again // Main Quest Labs intro plays first
   const [here, setHere] = useState(null);
   const [locStatus, setLocStatus] = useState('asking');
   const [pois, setPois] = useState([]);              // places from the map tiles (shops, food, gas…)
@@ -188,7 +189,7 @@ function Warpmap() {
       } catch {}
     })();
     return () => { alive = false; subs.forEach(s => s.remove()); };
-  }, [send]);
+  }, [send, locTry]);
   useEffect(() => {
     if (locStatus === 'denied' && !lastFix.current) send({ type: 'location', lon: DEFAULT_CENTER[0], lat: DEFAULT_CENTER[1], fallback: true });
   }, [locStatus, send]);
@@ -643,7 +644,12 @@ function Warpmap() {
       );
     } else if (locStatus === 'denied') {
       sheetKey = 'location';
-      sheet = <LocationCard onSettings={() => { try { Linking.openSettings(); } catch {} }} onDemo={quickDemo} />;
+      sheet = <LocationCard web={Platform.OS === 'web'} onDemo={quickDemo} onSettings={() => {
+        if (Platform.OS !== 'web') { try { Linking.openSettings(); } catch {} return; }
+        // browsers: ask again; if it's blocked, only the site settings in the address bar can unblock it
+        setLocTry(n => n + 1);
+        notify('If nothing pops up: click the icon left of the web address, set Location to Allow, then reload', 'location.fill');
+      }} />;
     }
   } else if (phase === 'preview' && route) {
     sheetKey = 'route';

@@ -376,14 +376,14 @@ export function HelpCard({ maxH = 400, onClose }) {
   );
 }
 
-export function LocationCard({ onSettings, onDemo }) {
+export function LocationCard({ onSettings, onDemo, web }) {
   return (
     <Card>
       <Header title="Location is off" badge={<CatBadge colors={['#5aa6ff', '#1d67d6']} icon="location.fill" size={44} />} />
       <Text style={[ST.s.sub, { marginTop: 10 }]}>Warpmap needs your location to guide you. You can still explore, or take a demo drive around Miami Beach.</Text>
       <View style={ST.s.btnRow}>
         <GradientButton icon="play.fill" label="Demo drive" grow onPress={onDemo} />
-        <HudButton icon="gearshape.fill" label="Settings" onPress={onSettings} />
+        <HudButton icon={web ? 'location.fill' : 'gearshape.fill'} label={web ? 'Turn on' : 'Settings'} onPress={onSettings} />
       </View>
     </Card>
   );
