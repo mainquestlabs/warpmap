@@ -147,31 +147,50 @@ function Warpmap() {
   useEffect(() => {
     const subs = [];
     let alive = true;
+    let best = null; // { acc, t } of the last reading we trusted
+    const onFix = loc => {
+      if (!alive) return;
+      const { longitude: lon, latitude: lat, heading, speed, accuracy } = loc.coords;
+      const acc = accuracy || 9999, now = Date.now();
+      // browsers often hand out a rough guess (hundreds of meters off) between good readings: skip those
+      // unless we haven't had a good one for a while
+      if (best && acc > Math.max(80, best.acc * 3) && now - best.t < 20000) return;
+      best = { acc, t: now };
+      send({ type: 'location', lon, lat, heading, speed, accuracy: acc });
+      const p = [lon, lat];
+      if (!lastFix.current || distance(lastFix.current, p) > 25) { lastFix.current = p; setHere(p); }
+    };
     (async () => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (!alive) return;
         if (status !== 'granted') { setLocStatus('denied'); return; }
         setLocStatus('on');
-        subs.push(await Location.watchPositionAsync({ accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 1 }, loc => {
-          const { longitude: lon, latitude: lat, heading, speed } = loc.coords;
-          send({ type: 'location', lon, lat, heading, speed });
-          const p = [lon, lat];
-          if (!lastFix.current || distance(lastFix.current, p) > 25) { lastFix.current = p; setHere(p); }
-        }));
-        subs.push(await Location.watchHeadingAsync(h => {
+      } catch { if (alive) setLocStatus('denied'); return; }
+      // a quick rough fix first so the map can open on you, then precise updates
+      Location.getLastKnownPositionAsync().then(l => { if (l) onFix(l); }).catch(() => {});
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).then(onFix).catch(() => {});
+      try {
+        const sub = await Location.watchPositionAsync(
+          { accuracy: Platform.OS === 'web' ? Location.Accuracy.High : Location.Accuracy.BestForNavigation, distanceInterval: 1 }, onFix);
+        if (alive) subs.push(sub); else sub.remove();
+      } catch {}
+      // the compass is a bonus: computers and some browsers don't have one, and that's fine
+      try {
+        const sub = await Location.watchHeadingAsync(h => {
           const v = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
           const now = Date.now(), lc = lastCompass.current;
           if (now - lc.t < 80 || Math.abs(((v - lc.v + 540) % 360) - 180) < 2) return;
           lastCompass.current = { t: now, v };
           send({ type: 'compass', heading: v });
-        }));
-      } catch { if (alive) setLocStatus('denied'); }
+        });
+        if (alive) subs.push(sub); else sub.remove();
+      } catch {}
     })();
     return () => { alive = false; subs.forEach(s => s.remove()); };
   }, [send]);
   useEffect(() => {
-    if (locStatus === 'denied' && !lastFix.current) send({ type: 'location', lon: DEFAULT_CENTER[0], lat: DEFAULT_CENTER[1] });
+    if (locStatus === 'denied' && !lastFix.current) send({ type: 'location', lon: DEFAULT_CENTER[0], lat: DEFAULT_CENTER[1], fallback: true });
   }, [locStatus, send]);
 
   // ---------- weather (every 15 min, or after moving ~10 km) ----------
@@ -257,7 +276,7 @@ function Warpmap() {
     { type: 'blips', items: blipsRef.current },
     { type: 'demo', value: demo, speed: prefs.demoSpeed },
     ...(lastFix.current ? [{ type: 'location', lon: lastFix.current[0], lat: lastFix.current[1] }]
-      : locStatus === 'denied' ? [{ type: 'location', lon: DEFAULT_CENTER[0], lat: DEFAULT_CENTER[1] }] : []),
+      : locStatus === 'denied' ? [{ type: 'location', lon: DEFAULT_CENTER[0], lat: DEFAULT_CENTER[1], fallback: true }] : []),
     ...(selected ? [{ type: 'select', lon: selected.lon, lat: selected.lat, color: colorOf(selected) }] : []),
     ...(route ? [{ type: 'route', dest: route.dest, label: route.label, preview: phase === 'preview' }] : []),
   ];

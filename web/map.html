@@ -981,6 +981,9 @@ window.blip = {
         break;
       case 'location':
         S.fix = [msg.lon, msg.lat]; S.speed = msg.speed || 0; S.course = msg.heading;
+        // the demo spot is only a stand-in: the first real reading replaces it and the map flies there
+        if (S.pos && S.fallback && !msg.fallback && !S.demo) { S.pos = null; S.introDone = false; }
+        S.fallback = !!msg.fallback && (!S.pos || S.fallback);
         if (!S.pos && !S.demo) { S.pos = S.fix; if (S.ready) intro(S.fix); }
         break;
       case 'compass': S.compass = msg.heading; break;
