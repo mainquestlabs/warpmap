@@ -54,7 +54,7 @@ Run it, then in Warpmap tap **Missions → Sync**. `Buy milk @ Lidl` aims at a L
 - **Map:** the map is `web/map.html`. `npm start` packs it into `src/mapHtml.js`, or run `npm run map` to do that by hand.
 - **Icons:** the place icons are drawn in code in `web/map.html` (`GLYPHS` and `badge()`), at 4× resolution so they stay sharp.
 - **Map preview:** open `web/map.html` in a browser to preview just the map. Adding `?raf=timer` keeps it animating in a background tab.
-- **Web version:** `npm run web` runs the whole app in a browser. It's for testing only; real use is on the phone.
+- **Web version:** `npm run web` runs the whole app in a browser. Vercel builds and hosts the same web version from this repo using `vercel.json` (`npx expo export --platform web` → `dist`); every push to `main` redeploys it. Real use is on the phone.
 - **Lint:** `npm run lint` checks the code.
 
 ## Secrets
