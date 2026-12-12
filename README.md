@@ -1,6 +1,6 @@
 # Warpmap
 
-A map and GPS app for video game fans. Your city becomes a game map: a 3D world with tall buildings, missions instead of to-dos, blips for every store, turn-by-turn guidance, a demo drive, and a CarPlay-style screen. It looks like Apple Maps on iOS 26: light glass by day, dark glass at night.
+A map and GPS app for video game fans, by Main Quest Labs. Your city becomes a game map: a 3D world with tall buildings, missions instead of to-dos, blips for every store, turn-by-turn guidance, a demo drive, and a CarPlay-style screen. It looks like Apple Maps on iOS 26: light glass by day, dark glass at night.
 
 Everything it uses is free and needs no API keys:
 - **Map:** OpenStreetMap data via OpenFreeMap tiles, drawn with MapLibre. Shops, food, gas and so on come straight from the map tiles.
@@ -22,7 +22,7 @@ Everything it uses is free and needs no API keys:
 
 ## Using it
 
-- **Opening:** the map swoops down from above the city and tilts into 3D.
+- **Opening:** the Main Quest Labs studio intro plays (tap to skip), then the map swoops down from above the city and tilts into 3D. The intro lives in `src/components/StudioIntro.js` and is made to be copied into every Main Quest Labs app.
 - **Tabs at the top:** Map · Missions · Places · Pins · Settings (gear). The search bar shows the time and the weather. Every sheet is frosted so text stays easy to read over the map.
 - **Map:** 3D by default. Pinch to zoom, use two fingers to rotate and tilt, and the compass button snaps back to north. The side buttons switch 2D/3D and day/night, recenter on you, and start a demo drive.
 - **Places:** round icons for supermarkets, groceries, food, cafés, gas, pharmacy, bars, clothes, barbers, banks, gyms and hospitals. The Places tab shows counts near you; tap a category for a list sorted by distance.

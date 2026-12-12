@@ -10,6 +10,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 
 import MapWeb from './src/components/MapWeb';
 import Splash from './src/components/Splash';
+import StudioIntro from './src/components/StudioIntro';
 import TripSummary from './src/components/TripSummary';
 import TopBar from './src/components/TopBar';
 import CarScreen, { CAR_BEZEL, CAR_DOCK, CAR_PANEL } from './src/components/CarScreen';
@@ -72,6 +73,7 @@ function Warpmap() {
 
   // ---------- world ----------
   const [mapReady, setMapReady] = useState(false);
+  const [introDone, setIntroDone] = useState(false); // Main Quest Labs intro plays first
   const [here, setHere] = useState(null);
   const [locStatus, setLocStatus] = useState('asking');
   const [pois, setPois] = useState([]);              // places from the map tiles (shops, food, gas…)
@@ -753,7 +755,8 @@ function Warpmap() {
           <TripSummary key={trip.key} mission={!!trip.missionId} label={trip.label} trip={trip.trip} units={prefs.units}
             onDone={() => { if (trip.missionId) completeMission(trip.missionId); endRoute(); }} onNotYet={endRoute} />
         ) : null}
-        <Splash ready={mapReady} />
+        <Splash ready={mapReady && introDone} />
+        {!introDone ? <StudioIntro onDone={() => setIntroDone(true)} /> : null}
       </View>
     </View>
   );
