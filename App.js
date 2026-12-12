@@ -239,8 +239,12 @@ function Warpmap() {
   const carRotate = car && carSettled && win.height > win.width;
   const carInsets = carRotate ? { top: 8, bottom: 8, left: insets.top, right: insets.bottom } : insets;
   const capTop = Math.min(topH, insets.top + 160); // the open search results list doesn't count
+  // big screens (web on a computer, iPad): search, tabs and cards sit in a left side panel like Apple Maps on the web
+  const wide = !car && win.width >= 720;
+  const panel = wide ? { right: 'auto', width: 420 } : null;
   const mapInsets = car
     ? { top: carInsets.top + 12, bottom: carInsets.bottom + 12, left: CAR_DOCK + carInsets.left + CAR_PANEL + 24, right: carInsets.right + 76 }
+    : wide ? { top: 8, bottom: 8, left: 440, right: 0 }
     : { top: capTop + 8, bottom: bottomH + 8, left: 0, right: 0 };
   const snapshot = () => [
     { type: 'theme', value: theme },
@@ -272,8 +276,8 @@ function Warpmap() {
     send(selected ? { type: 'select', lon: selected.lon, lat: selected.lat, color: colorOf(selected) } : { type: 'select', clear: true });
   }, [selected, send]);
   useEffect(() => {
-    Animated.spring(sideY, { toValue: -bottomH, useNativeDriver: NATIVE, speed: 14, bounciness: 6 }).start();
-  }, [bottomH, sideY]);
+    Animated.spring(sideY, { toValue: wide ? 0 : -bottomH, useNativeDriver: NATIVE, speed: 14, bounciness: 6 }).start();
+  }, [bottomH, sideY, wide]);
 
   // ---------- drive time for the selected place ----------
   useEffect(() => {
@@ -663,7 +667,7 @@ function Warpmap() {
 
         {/* ---------- top ---------- */}
         {!car ? (
-          <View style={[ST.s.top, { paddingTop: insets.top + 6 }]} pointerEvents="box-none" onLayout={onTopLayout}>
+          <View style={[ST.s.top, panel, { paddingTop: insets.top + 6 }]} pointerEvents="box-none" onLayout={onTopLayout}>
             <Presence key={stickyTopKey} show={!!topKey} from={-18}>
               {phase === 'nav' ? (
                 <TurnCard nav={nav} units={prefs.units} arrivedLabel={trip ? trip.label || '' : null} />
@@ -746,7 +750,7 @@ function Warpmap() {
 
         {/* ---------- bottom ---------- */}
         {!car ? (
-          <View style={[ST.s.bottom, { paddingBottom: Math.max(insets.bottom, 12) + 2 }]} pointerEvents="box-none" onLayout={onBottomLayout}>
+          <View style={[ST.s.bottom, panel, { paddingBottom: Math.max(insets.bottom, 12) + 2 }]} pointerEvents="box-none" onLayout={onBottomLayout}>
             <Presence key={stickySheetKey} show={!!sheet}>{sheet}</Presence>
           </View>
         ) : null}
